@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Powerlifting Plan</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PL Plan">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" id="manifest">
+<script>
+(function () {
+  const here = location.href.split(/[?#]/)[0];
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 100 100'><rect width='100' height='100' fill='#0a0a0a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='#ffd600'>PL</text></svg>";
+  document.getElementById('manifest').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({
+    name: 'Powerlifting Plan 14', short_name: 'PL Plan 14', id: here, start_url: here, scope: here,
+    display: 'standalone', background_color: '#0a0a0a', theme_color: '#0a0a0a',
+    icons: [{ src: 'data:image/svg+xml,' + encodeURIComponent(svg), sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
+  }));
+})();
+</script>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0a0a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='%23ffd600'>PL</text></svg>">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --panel: #252525;
+    --border: #2e2e2e;
+    --yellow: #ffd600;
+    --orange: #ff6b00;
+    --amber: #ff9500;
+    --gold: #ffc200;
+    --white: #ffffff;
+    --silver: #c8c8c8;
+    --gray: #787878;
+    --dimgray: #444444;
+    --accent-vol: #ffd600;
+    --accent-peak: #ff6b00;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--black);
+    border-bottom: 3px solid var(--yellow);
+    padding: 14px 16px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--yellow);
+    text-transform: uppercase;
+  }
+
+  /* ── TAB BAR ── */
+  .tab-bar {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gray);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn.active-vol  { color: var(--yellow); border-bottom-color: var(--yellow); }
+  .tab-btn.active-peak { color: var(--orange); border-bottom-color: var(--orange); }
+  .tab-separator {
+    width: 1px;
+    background: var(--border);
+    margin: 8px 0;
+    flex-shrink: 0;
+  }
+
+  /* ── SESSION TABS ── */
+  .session-bar {
+    display: flex;
+    background: var(--black);
+    border-bottom: 1px solid var(--border);
+    padding: 0 4px;
+  }
+  .sess-btn {
+    flex: 1;
+    padding: 9px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--dimgray);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    text-align: center;
+    transition: color .15s, border-color .15s;
+  }
+  .sess-btn.active-vol  { color: var(--yellow); border-bottom-color: var(--yellow); }
+  .sess-btn.active-peak { color: var(--orange); border-bottom-color: var(--orange); }
+
+  /* ── WEEK HEADER ── */
+  .week-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+  }
+  .week-label {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .week-label.vol  { color: var(--yellow); }
+  .week-label.peak { color: var(--orange); }
+  .phase-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  .phase-badge.vol  { background: rgba(255,214,0,.15); color: var(--yellow); border: 1px solid rgba(255,214,0,.3); }
+  .phase-badge.peak { background: rgba(255,107,0,.15); color: var(--orange); border: 1px solid rgba(255,107,0,.3); }
+
+  /* ── EXERCISE TABLE ── */
+  .ex-table { width: 100%; padding: 0 0 24px; }
+
+  .col-header {
+    display: grid;
+    grid-template-columns: 1fr 44px 44px 68px 64px;
+    padding: 5px 16px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--dimgray);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .col-header span:not(:first-child) { text-align: center; }
+
+  .ex-row {
+    display: grid;
+    grid-template-columns: 1fr 44px 44px 68px 64px;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    transition: background .1s;
+  }
+  .ex-row:nth-child(odd)  { background: #111111; }
+  .ex-row:nth-child(even) { background: #181818; }
+  .ex-row.compound-vol  { border-left-color: var(--yellow); }
+  .ex-row.compound-peak { border-left-color: var(--orange); }
+  .ex-row.cardio-row { opacity: .6; }
+
+  .ex-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--silver);
+    padding-right: 8px;
+    line-height: 1.3;
+  }
+  .ex-row:not(.compound-vol):not(.compound-peak) .ex-name {
+    font-weight: 400;
+    color: var(--gray);
+    font-size: 12px;
+  }
+  .ex-row.cardio-row .ex-name { color: var(--dimgray); font-size: 12px; }
+
+  .ex-cell {
+    text-align: center;
+    font-size: 13px;
+  }
+  .ex-row.compound-vol  .ex-cell { font-weight: 700; color: var(--white); }
+  .ex-row.compound-peak .ex-cell { font-weight: 700; color: var(--white); }
+  .ex-row:not(.compound-vol):not(.compound-peak) .ex-cell { color: var(--gray); font-size: 12px; }
+
+  .load-cell { color: var(--amber) !important; font-weight: 700 !important; }
+  .kg-cell   { color: var(--gold)  !important; font-weight: 700 !important; }
+  .rpe-cell  { color: var(--dimgray) !important; font-size: 11px !important; font-style: italic; }
+
+  /* ── PROGRESS ── */
+  .progress { padding: 10px 16px 0; font-size: 11px; color: var(--silver); }
+  .progress-track { height: 4px; background: var(--border); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--yellow); }
+
+  .tab-btn { text-align: center; line-height: 1.25; font-size: 15px; }
+  .tab-btn small { display: block; font-size: 9px; font-weight: 400; letter-spacing: .5px; }
+  .badges { display: flex; gap: 6px; }
+  .toast:not(.show) { visibility: hidden; }
+
+  #finishView { padding: 24px 16px 100px; }
+  #finishView h2 { color: var(--yellow); font-size: 24px; letter-spacing: 2px; margin-bottom: 8px; }
+  #finishView p { color: var(--silver); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+  #finishView .rm-row { margin-bottom: 12px; }
+  #finishView .rm-orig { color: var(--silver); font-size: 12px; }
+  #finishView .log-btn, #finishView .second-btn { width: 100%; margin: 14px 0 0; }
+  .past { margin: 0 16px 14px; padding: 10px 12px; border: 1px solid var(--border); font-size: 13px; color: var(--silver); line-height: 1.6; }
+  .past b { color: var(--yellow); }
+
+  .rm-page { padding: 16px 16px 100px; }
+  .rm-page p { font-size: 13px; color: var(--silver); line-height: 1.6; margin: 18px 0; }
+  .rm-page .log-btn, .rm-page .second-btn { width: 100%; margin: 0 0 12px; color: var(--black); }
+  .rm-page .second-btn { color: var(--silver); }
+  .rm-grid { display: grid; grid-template-columns: 1fr 92px 92px; gap: 14px 10px; align-items: center; }
+  .rm-grid .rm-input { width: 100%; height: 50px; text-align: center; }
+  .rm-head { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--silver); text-align: center; }
+  .rm-grid .rm-label { font-size: 15px; }
+  .rm-start { font-size: 12px; color: #9a9a9a; margin-top: 2px; }
+  body:not(.on-plan) .rest { display: none; }
+
+  .fld { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--silver); }
+  .fld input, .fld select { height: 42px; width: 62px; background: #262626; color: var(--white); border: 1px solid #5a5a5a;
+    border-radius: 4px; font-size: 16px; font-weight: 700; text-align: center; font-family: inherit; padding: 0 2px; }
+  .fld input::placeholder { color: #9a9a9a; font-weight: 400; }
+  .fld.reps input { width: 44px; }
+  .fld select { width: 74px; }
+  .fld.need select { border: 2px solid var(--yellow); }
+  .fld input[type=number]::-webkit-inner-spin-button { display: none; }
+  .flds { display: flex; gap: 10px; align-items: center; }
+  .last-note { width: calc(100% - 32px); margin: 0 16px 14px; background: #1e1e1e; color: var(--white); border: 1px solid #4a4a4a;
+    border-radius: 2px; padding: 10px; font: inherit; font-size: 14px; }
+  .card { margin: 0 16px 14px; padding: 12px; border: 1px solid #4a4a4a; border-radius: 2px; font-size: 14px; line-height: 1.5; color: var(--silver); }
+  .card b { color: var(--white); }
+  .card.act { border-color: var(--yellow); }
+  .card .two { display: flex; gap: 8px; margin-top: 10px; }
+  .card button { flex: 1; min-height: 44px; font-weight: 700; font-size: 13px; border-radius: 2px; cursor: pointer; border: 1px solid #4a4a4a; background: #252525; color: var(--silver); }
+  .card button.yes { background: var(--yellow); color: var(--black); border: none; }
+  .rm-page .card { margin: 0 0 14px; }
+  .chart { margin-top: 22px; }
+  .chart-t { font-size: 14px; font-weight: 700; color: var(--white); }
+  .chart-s { font-size: 12px; color: var(--silver); margin: 2px 0 6px; }
+  .chart svg { display: block; width: 100%; height: auto; }
+
+  /* ── SETS ── */
+  .sets-row { grid-column: 1 / -1; display: flex; gap: 8px; padding: 8px 0 4px; flex-wrap: wrap; }
+  .set-dot {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: none; border: 2px solid #5a5a5a; color: var(--silver);
+    font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+  }
+  .set-dot.on { background: var(--yellow); border-color: var(--yellow); color: var(--black); }
+  .last-kg { color: var(--silver); font-size: 13px; font-weight: 700; line-height: 1.15; }
+  .last-kg small { display: block; font-size: 9px; font-weight: 400; color: #8a8a8a; }
+
+  /* ── DONE ── */
+  .second-btn {
+    display: block; width: calc(100% - 32px); margin: 0 16px 14px; padding: 13px;
+    background: var(--surface2); color: var(--silver); border: 1px solid #4a4a4a;
+    font-size: 13px; font-weight: 700; letter-spacing: 1px; border-radius: 2px; cursor: pointer;
+  }
+  #planContent .log-btn { margin-bottom: 14px; color: var(--black); }
+  .done-box { margin: 0 16px 14px; padding: 13px; text-align: center; font-weight: 700; font-size: 14px;
+    color: var(--yellow); border: 1px solid var(--yellow); border-radius: 2px; }
+  #planContent { padding-bottom: 90px; }
+
+  /* ── REST TIMER ── */
+  .rest { display: none; position: fixed; left: 0; right: 0; bottom: 50px; z-index: 140;
+    background: #1e1e1e; border-top: 2px solid var(--yellow); padding: 8px 12px; align-items: center; gap: 8px; }
+  .rest.open { display: flex; }
+  .rest-time { flex: 1; font-size: 26px; font-weight: 700; color: var(--yellow); font-variant-numeric: tabular-nums; }
+  .rest-time small { font-size: 11px; font-weight: 400; color: var(--silver); margin-left: 6px; }
+  .rest button { min-width: 48px; height: 42px; background: var(--panel); color: var(--white);
+    border: 1px solid #4a4a4a; border-radius: 2px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+  /* ── LOG BUTTON ── */
+  .log-btn {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 0 16px 32px;
+    padding: 13px;
+    background: var(--yellow);
+    color: var(--black);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .log-btn:active { opacity: .8; }
+  .log-btn.peak-btn { background: var(--orange); color: var(--white); }
+
+  /* ── LOG MODAL ── */
+  .modal-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 200;
+    overflow-y: auto;
+    padding: 20px 0 40px;
+  }
+  .modal-backdrop.open { display: block; }
+  .modal {
+    background: var(--surface);
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    max-width: 480px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 16px 16px 12px;
+    border-bottom: 2px solid var(--yellow);
+  }
+  .modal-header.peak-hdr { border-bottom-color: var(--orange); }
+  .modal-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .modal-title.peak-title { color: var(--orange); }
+  .modal-subtitle { font-size: 11px; color: var(--gray); }
+  .modal-body { padding: 12px 0; }
+
+  .log-ex {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .log-ex-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--silver);
+    margin-bottom: 6px;
+  }
+  .log-ex-name.acc-name { color: var(--gray); font-weight: 400; }
+  .log-meta { font-size: 11px; color: var(--dimgray); margin-bottom: 6px; }
+
+  .log-inputs { display: flex; gap: 8px; align-items: center; }
+  .log-input-group { flex: 1; }
+  .log-input-label { font-size: 10px; color: var(--gray); letter-spacing: 1px; margin-bottom: 3px; }
+  .log-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 7px 10px;
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .log-input:focus { border-color: var(--yellow); }
+  .log-input.peak-focus:focus { border-color: var(--orange); }
+  .log-input::placeholder { color: var(--border); }
+
+  .log-note-row { padding: 10px 16px; }
+  .log-note {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 8px 10px;
+    color: var(--silver);
+    font-size: 13px;
+    resize: none;
+    outline: none;
+    min-height: 56px;
+    transition: border-color .15s;
+  }
+  .log-note:focus { border-color: var(--yellow); }
+  .log-note::placeholder { color: var(--dimgray); }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-cancel {
+    flex: 1;
+    padding: 11px;
+    background: var(--surface2);
+    color: var(--gray);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .btn-save {
+    flex: 2;
+    padding: 11px;
+    background: var(--yellow);
+    color: var(--black);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .btn-save.peak-save { background: var(--orange); color: var(--white); }
+
+  /* ── LOG HISTORY ── */
+  .history-view { display: none; padding-bottom: 40px; }
+  .history-view.active { display: block; }
+  .history-header {
+    padding: 14px 16px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .history-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--yellow);
+    letter-spacing: 2px;
+  }
+  .history-empty {
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--dimgray);
+    font-size: 14px;
+  }
+  .log-entry {
+    margin: 12px 16px;
+    background: var(--surface);
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .log-entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .log-entry-title { font-size: 12px; font-weight: 700; color: var(--yellow); }
+  .log-entry-date  { font-size: 11px; color: var(--gray); }
+  .log-entry-body  { padding: 8px 12px; }
+  .log-ex-result {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .log-ex-result:last-child { border-bottom: none; }
+  .ler-name { color: var(--gray); }
+  .ler-vals { color: var(--white); font-weight: 600; }
+  .log-entry-note { font-size: 12px; color: var(--silver); font-style: italic; padding: 6px 0 2px; }
+  .del-btn {
+    background: none;
+    border: 1px solid #3a1a1a;
+    color: #884444;
+    padding: 3px 8px;
+    font-size: 11px;
+    border-radius: 2px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--yellow);
+    color: var(--black);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 20px;
+    border-radius: 2px;
+    z-index: 300;
+    transition: transform .3s;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.peak-toast { background: var(--orange); color: var(--white); }
+
+  /* ── NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 10px 4px 8px;
+    background: none;
+    border: none;
+    color: var(--dimgray);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: color .15s;
+  }
+  .nav-btn.active { color: var(--yellow); }
+  .nav-icon { font-size: 18px; line-height: 1; }
+  .main-content { padding-bottom: 60px; }
+
+  /* ── SETTINGS ── */
+  .rm-row {
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:2px; padding:12px 14px; gap:12px;
+  }
+  .rm-label { font-size:13px; font-weight:600; color:var(--silver); flex:1; }
+  .rm-orig  { font-size:11px; color:var(--dimgray); margin-top:2px; }
+  .rm-input {
+    width:90px; background:var(--surface2); border:1px solid var(--border);
+    border-radius:2px; padding:8px 10px; color:var(--gold); font-size:16px;
+    font-weight:700; text-align:center; outline:none;
+    transition:border-color .15s;
+  }
+  .rm-input:focus { border-color:var(--yellow); }
+  .rm-unit { font-size:12px; color:var(--gray); min-width:20px; }
+
+</style>
+</head>
+<body>
+
+<div class="app-header" style="display:flex;align-items:center;justify-content:space-between">
+  <div class="app-title">⬛ Powerlifting Plan</div>
+  <button onclick="showView('settings')" id="btnSettings"
+    style="background:none;border:1px solid var(--border);color:var(--gray);
+           padding:5px 12px;border-radius:2px;font-size:11px;font-weight:700;
+           letter-spacing:1px;cursor:pointer;white-space:nowrap">
+    ⚙ 1RM
+  </button>
+</div>
+
+<div class="main-content" id="mainContent">
+  <!-- Plan view -->
+  <div id="planView">
+    <div class="tab-bar" id="weekTabBar"></div>
+    <div class="session-bar" id="sessionBar"></div>
+    <div id="planContent"></div>
+  </div>
+
+  <!-- Settings view -->
+  <div id="settingsView" style="display:none">
+    <div class="history-header">
+      <div class="history-title">MAXIMA A FORMA</div>
+    </div>
+    <div class="rm-page">
+      <div id="propBox"></div>
+      <div class="rm-grid" id="rmInputs"></div>
+      <p>Tréninkové váhy rostou týden po týdnu od <b>maxima</b> k <b>cíli</b>. Když budou dva tréninky cviku za sebou mimo plán, navrhnu úpravu.</p>
+      <button class="log-btn" onclick="saveRm()">ULOŽIT A PŘEPOČÍTAT</button>
+      <button class="second-btn" onclick="resetRm()">VRÁTIT HODNOTY ZE ZAČÁTKU PLÁNU</button>
+      <div id="charts"></div>
+    </div>
+  </div>
+
+  <!-- Finish view -->
+  <div id="finishView" style="display:none"></div>
+
+  <!-- History view -->
+  <div id="historyView" style="display:none">
+    <div class="history-header">
+      <div class="history-title">TRÉNINKOVÝ DENÍK</div>
+    </div>
+    <div style="padding:14px 0 0">
+      <p style="font-size:12px;color:var(--silver);margin:0 16px 12px;line-height:1.5" id="backupInfo"></p>
+      <button class="second-btn" onclick="exportBackup()">ULOŽIT ZÁLOHU DO SOUBORU</button>
+      <button class="second-btn" onclick="document.getElementById('importFile').click()">OBNOVIT ZE ZÁLOHY</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
+    </div>
+    <div id="pastPlans"></div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- Install Banner -->
+<div id="installBanner" style="display:none;position:fixed;bottom:60px;left:0;right:0;
+  background:#1a1a1a;border-top:2px solid var(--yellow);padding:12px 16px;
+  align-items:center;justify-content:space-between;z-index:150;gap:10px">
+  <div style="font-size:12px;color:var(--silver);font-weight:600;flex:1">
+    📲 Přidat na plochu mobilu
+  </div>
+  <button onclick="installApp()" style="background:var(--yellow);color:#000;
+    border:none;padding:8px 14px;font-size:12px;font-weight:700;
+    letter-spacing:1px;border-radius:2px;cursor:pointer;white-space:nowrap">
+    PŘIDAT
+  </button>
+  <button onclick="dismissBanner()" style="background:none;border:none;
+    color:var(--gray);font-size:18px;cursor:pointer;padding:0 4px">✕</button>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" id="navPlan" onclick="showView('plan')">
+    <span class="nav-icon">▤</span>PLÁN
+  </button>
+  <button class="nav-btn" id="navHistory" onclick="showView('history')">
+    <span class="nav-icon">◫</span>DENÍK
+  </button>
+  <button class="nav-btn" id="navSettings" onclick="showView('settings')">
+    <span class="nav-icon">◈</span>1RM
+  </button>
+</div>
+
+<div class="rest" id="rest">
+  <div class="rest-time"><span id="restTime">0:00</span><small id="restLabel">pauza</small></div>
+  <button onclick="addRest(-30)">−30 s</button>
+  <button onclick="addRest(30)">+30 s</button>
+  <button onclick="stopRest()" aria-label="Zavřít pauzu">✕</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLAN = [{"label":"TÝDEN 1","tab":"T1","block":1,"phase":"VOLUME","color":"#3ddc84","sub":"BLOK 1 · 8 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"4","reps":"8","main":1,"rm":"squat","pct":0.72,"t":8},{"name":"Bench úzký úchop","sets":"3","reps":"8","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":95,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"8","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"4","reps":"8","main":1,"rm":"bench","pct":0.72,"t":8},{"name":"Mrtvý tah comp","sets":"3","reps":"8","main":1,"rm":"deadlift","pct":0.72,"t":8},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 2","tab":"T2","block":1,"phase":"VOLUME","color":"#3ddc84","sub":"BLOK 1 · 8 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"4","reps":"8","main":1,"rm":"squat","pct":0.73,"t":8.5},{"name":"Bench úzký úchop","sets":"3","reps":"8","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":95,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"8","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"4","reps":"8","main":1,"rm":"bench","pct":0.73,"t":8.5},{"name":"Mrtvý tah comp","sets":"3","reps":"8","main":1,"rm":"deadlift","pct":0.73,"t":8.5},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 3","tab":"T3","block":1,"phase":"VOLUME","color":"#3ddc84","sub":"BLOK 1 · 8 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"4","reps":"8","main":1,"rm":"squat","pct":0.74,"t":9},{"name":"Bench úzký úchop","sets":"3","reps":"8","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":97.5,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"8","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"4","reps":"8","main":1,"rm":"bench","pct":0.74,"t":9},{"name":"Mrtvý tah comp","sets":"3","reps":"8","main":1,"rm":"deadlift","pct":0.74,"t":9},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 4","tab":"T4","block":2,"phase":"VOLUME","color":"#ff8c00","sub":"BLOK 2 · 4 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"4","reps":"4","main":1,"rm":"squat","pct":0.81,"t":8},{"name":"Bench úzký úchop","sets":"3","reps":"4","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":97.5,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"4","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"4","reps":"4","main":1,"rm":"bench","pct":0.81,"t":8},{"name":"Mrtvý tah comp","sets":"3","reps":"4","main":1,"rm":"deadlift","pct":0.81,"t":8},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 5","tab":"T5","block":2,"phase":"VOLUME","color":"#ff8c00","sub":"BLOK 2 · 4 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"4","reps":"4","main":1,"rm":"squat","pct":0.82,"t":8.5},{"name":"Bench úzký úchop","sets":"3","reps":"4","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":100,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"4","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"4","reps":"4","main":1,"rm":"bench","pct":0.82,"t":8.5},{"name":"Mrtvý tah comp","sets":"3","reps":"4","main":1,"rm":"deadlift","pct":0.82,"t":8.5},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 6","tab":"T6","block":2,"phase":"VOLUME","color":"#ff8c00","sub":"BLOK 2 · 4 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"4","reps":"4","main":1,"rm":"squat","pct":0.83,"t":9},{"name":"Bench úzký úchop","sets":"3","reps":"4","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":100,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"4","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"4","reps":"4","main":1,"rm":"bench","pct":0.83,"t":9},{"name":"Mrtvý tah comp","sets":"3","reps":"4","main":1,"rm":"deadlift","pct":0.83,"t":9},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 7","tab":"T7","block":3,"phase":"VOLUME","color":"#ffd600","sub":"BLOK 3 · 6 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"4","reps":"6","main":1,"rm":"squat","pct":0.77,"t":8},{"name":"Bench úzký úchop","sets":"3","reps":"6","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":102.5,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"6","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"4","reps":"6","main":1,"rm":"bench","pct":0.77,"t":8},{"name":"Mrtvý tah comp","sets":"3","reps":"6","main":1,"rm":"deadlift","pct":0.77,"t":8},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 8","tab":"T8","block":3,"phase":"VOLUME","color":"#ffd600","sub":"BLOK 3 · 6 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"4","reps":"6","main":1,"rm":"squat","pct":0.78,"t":8.5},{"name":"Bench úzký úchop","sets":"3","reps":"6","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":102.5,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"6","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"4","reps":"6","main":1,"rm":"bench","pct":0.78,"t":8.5},{"name":"Mrtvý tah comp","sets":"3","reps":"6","main":1,"rm":"deadlift","pct":0.78,"t":8.5},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 9","tab":"T9","block":3,"phase":"VOLUME","color":"#ffd600","sub":"BLOK 3 · 6 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"4","reps":"6","main":1,"rm":"squat","pct":0.79,"t":9},{"name":"Bench úzký úchop","sets":"3","reps":"6","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":105,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"6","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"4","reps":"6","main":1,"rm":"bench","pct":0.79,"t":9},{"name":"Mrtvý tah comp","sets":"3","reps":"6","main":1,"rm":"deadlift","pct":0.79,"t":9},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 10","tab":"T10","block":4,"phase":"VOLUME","color":"#ff3b30","sub":"BLOK 4 · 2 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"3","reps":"2","main":1,"rm":"squat","pct":0.87,"t":8},{"name":"Bench úzký úchop","sets":"2","reps":"2","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":105,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"2","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"3","reps":"2","main":1,"rm":"bench","pct":0.87,"t":8},{"name":"Mrtvý tah comp","sets":"2","reps":"2","main":1,"rm":"deadlift","pct":0.87,"t":8},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 11","tab":"T11","block":4,"phase":"VOLUME","color":"#ff3b30","sub":"BLOK 4 · 2 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"3","reps":"2","main":1,"rm":"squat","pct":0.88,"t":8.5},{"name":"Bench úzký úchop","sets":"2","reps":"2","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":107.5,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"2","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"3","reps":"2","main":1,"rm":"bench","pct":0.88,"t":8.5},{"name":"Mrtvý tah comp","sets":"2","reps":"2","main":1,"rm":"deadlift","pct":0.88,"t":8.5},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 12","tab":"T12","block":4,"phase":"VOLUME","color":"#ff3b30","sub":"BLOK 4 · 2 OPAKOVÁNÍ","sessions":{"S1":[{"name":"Dřep comp","sets":"3","reps":"2","main":1,"rm":"squat","pct":0.89,"t":9},{"name":"Bench úzký úchop","sets":"2","reps":"2","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"3","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"5","main":1,"fixed":107.5,"load":"RPE 8"},{"name":"Dřep comp lehčí","sets":"2","reps":"2","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"3","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"3","reps":"2","main":1,"rm":"bench","pct":0.89,"t":9},{"name":"Mrtvý tah comp","sets":"2","reps":"2","main":1,"rm":"deadlift","pct":0.89,"t":9},{"name":"Prsa – tlaky na šikmé lavici","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"3","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"3","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"3","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 13","tab":"TAPER","block":5,"phase":"VOLUME","color":"#4aa3ff","sub":"TAPERING","sessions":{"S1":[{"name":"Dřep comp","sets":"2","reps":"2","main":1,"rm":"squat","pct":0.8},{"name":"Bench úzký úchop","sets":"2","reps":"2","main":1,"derive":"cg"},{"name":"Ramena – tlaky","sets":"2","reps":"8-10","load":"RPE 9–10"},{"name":"Ramena – rozpažování","sets":"2","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky","sets":"2","reps":"12","load":"RPE 9–10"},{"name":"Triceps – stahování kladky přes sebe","sets":"2","reps":"12","load":"RPE 9–10"},{"name":"Překopávání","sets":"2","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"2","reps":"15","load":"RPE 9–10"}],"S2":[{"name":"Stiletto dřep (high bar, paty, pauza)","sets":"2","reps":"3","main":1,"fixed":95,"load":"RPE 7"},{"name":"Dřep comp lehčí","sets":"1","reps":"2","main":1,"derive":"light"},{"name":"Záda – stahování horní kladky","sets":"2","reps":"10","load":"RPE 9–10"},{"name":"Záda – veslování","sets":"2","reps":"10","load":"RPE 9–10"},{"name":"Biceps – zdvih","sets":"2","reps":"12","load":"RPE 9–10"}],"S3":[{"name":"Bench comp","sets":"2","reps":"2","main":1,"rm":"bench","pct":0.8},{"name":"Mrtvý tah comp","sets":"2","reps":"2","main":1,"rm":"deadlift","pct":0.8},{"name":"Prsa – tlaky na šikmé lavici","sets":"2","reps":"10","load":"RPE 9–10"},{"name":"Přední a zadní flyes","sets":"2","reps":"12","load":"RPE 9–10"},{"name":"Pendulum stroj","sets":"2","reps":"10","load":"RPE 9–10"},{"name":"Zakopávání","sets":"2","reps":"12","load":"RPE 9–10"},{"name":"Břicho","sets":"2","reps":"15","load":"RPE 9–10"}]}},{"label":"TÝDEN 14","tab":"TEST","block":6,"phase":"VOLUME","color":"#c77dff","sub":"TEST MAXIM","sessions":{"S1":[{"name":"Dřep – rozcvička","sets":"1","reps":"3","main":1,"rm":"g_squat","ref":"squat","pct":0.6},{"name":"Dřep – rozcvička","sets":"1","reps":"2","main":1,"rm":"g_squat","ref":"squat","pct":0.8},{"name":"Dřep – 1. pokus","sets":"1","reps":"1","main":1,"rm":"g_squat","ref":"squat","pct":0.9},{"name":"Dřep – 2. pokus","sets":"1","reps":"1","main":1,"rm":"g_squat","ref":"squat","pct":0.95},{"name":"Dřep – 3. pokus (cíl)","sets":"1","reps":"1","main":1,"rm":"g_squat","ref":"squat","pct":1.0}],"S2":[{"name":"Bench – rozcvička","sets":"1","reps":"3","main":1,"rm":"g_bench","ref":"bench","pct":0.6},{"name":"Bench – rozcvička","sets":"1","reps":"2","main":1,"rm":"g_bench","ref":"bench","pct":0.8},{"name":"Bench – 1. pokus","sets":"1","reps":"1","main":1,"rm":"g_bench","ref":"bench","pct":0.9},{"name":"Bench – 2. pokus","sets":"1","reps":"1","main":1,"rm":"g_bench","ref":"bench","pct":0.95},{"name":"Bench – 3. pokus (cíl)","sets":"1","reps":"1","main":1,"rm":"g_bench","ref":"bench","pct":1.0}],"S3":[{"name":"Mrtvý tah – rozcvička","sets":"1","reps":"3","main":1,"rm":"g_deadlift","ref":"deadlift","pct":0.6},{"name":"Mrtvý tah – rozcvička","sets":"1","reps":"2","main":1,"rm":"g_deadlift","ref":"deadlift","pct":0.8},{"name":"Mrtvý tah – 1. pokus","sets":"1","reps":"1","main":1,"rm":"g_deadlift","ref":"deadlift","pct":0.9},{"name":"Mrtvý tah – 2. pokus","sets":"1","reps":"1","main":1,"rm":"g_deadlift","ref":"deadlift","pct":0.95},{"name":"Mrtvý tah – 3. pokus (cíl)","sets":"1","reps":"1","main":1,"rm":"g_deadlift","ref":"deadlift","pct":1.0}]}}];
+
+const SESSIONS = ['S1','S2','S3'];
+const SESSION_LABELS = {'S1':'Trénink 1','S2':'Trénink 2','S3':'Trénink 3'};
+const SESSION_SUB = {'S1':'dřep + bench úzký','S2':'Stiletto + dřep','S3':'bench + mrtvý tah'};
+
+let currentWeek = 0;
+let currentSession = 'S1';
+let currentView = 'plan';
+let logs = JSON.parse(localStorage.getItem('plLogs2') || '[]');
+
+// ── HOTOVÉ TRÉNINKY A SÉRIE ──
+// progress["týden-trénink"] = { done: čas nebo null, sets: { číslo cviku: počet hotových sérií } }
+let progress = JSON.parse(localStorage.getItem('plProgress2') || '{}');
+function saveProgress() { localStorage.setItem('plProgress2', JSON.stringify(progress)); }
+function pKey(w, s) { return (w + 1) + '-' + s; }
+function getP(w, s) { return progress[pKey(w, s)] || { done: null, sets: {} }; }
+function isDone(w, s) { return !!getP(w, s).done; }
+function weekDone(w) { return SESSIONS.every(s => isDone(w, s)); }
+function totalCount() { return PLAN.length * SESSIONS.length; }
+function doneCount() {
+  let n = 0;
+  PLAN.forEach((_, w) => SESSIONS.forEach(s => { if (isDone(w, s)) n++; }));
+  return n;
+}
+function firstOpen() {
+  for (let w = 0; w < PLAN.length; w++)
+    for (const s of SESSIONS) if (!isDone(w, s)) return { w, s };
+  return null;
+}
+function goNext() {
+  const n = firstOpen();
+  if (n) { currentWeek = n.w; currentSession = n.s; }
+  planY = 0; render();
+  window.scrollTo(0, 0);
+}
+// ── JEDEN ZÁPIS TRÉNINKU ──
+// Rozepsané hodnoty jsou v progress (vals), po HOTOVO se z nich udělá jeden záznam v deníku.
+function curEx() { return PLAN[currentWeek].sessions[currentSession]; }
+function draft(i, ex, p) {
+  const v = (p.vals || {})[i] || {};
+  return {
+    kg: v.kg !== undefined ? v.kg : (ex.kg || lastKg(ex.name) || ''),
+    reps: v.reps !== undefined ? v.reps : (ex.main ? ex.reps : ''),
+    rpe: v.rpe || ''
+  };
+}
+function fields(ex, i, p) {
+  const v = draft(i, ex, p);
+  const need = ex.t && !v.rpe && (p.sets[i] || 0) >= Number(ex.sets);
+  const opts = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(r => `<option value="${r}" ${String(r) === v.rpe ? 'selected' : ''}>${String(r).replace('.', ',')}</option>`).join('');
+  return `<div class="flds">
+    <label class="fld"><input type="number" inputmode="decimal" step="0.5" min="0" value="${esc(v.kg)}" placeholder="–" oninput="setVal(${i},'kg',this.value)">kg</label>
+    <label class="fld reps"><input type="number" inputmode="numeric" min="0" value="${esc(v.reps)}" placeholder="${esc(ex.main ? ex.reps : String(ex.reps).split('-').pop())}" oninput="setVal(${i},'reps',this.value)">op.</label>
+    ${ex.main && currentWeek < 12 ? `<label class="fld ${need ? 'need' : ''}" id="rpe_${i}"><select onchange="setVal(${i},'rpe',this.value)" aria-label="RPE poslední série"><option value="">RPE</option>${opts}</select>${ex.t ? 'cíl ' + String(ex.t).replace('.', ',') : ''}</label>` : ''}
+  </div>`;
+}
+function setVal(i, f, val) {
+  const k = pKey(currentWeek, currentSession), p = getP(currentWeek, currentSession);
+  p.vals = p.vals || {}; p.vals[i] = p.vals[i] || {}; p.vals[i][f] = val;
+  progress[k] = p; saveProgress();
+  if (f === 'rpe') document.getElementById('rpe_' + i)?.classList.remove('need');
+  if (p.done) { saveEntry(); const fb = document.getElementById('feedback'); if (fb) fb.innerHTML = feedbackHtml(); }
+}
+function setNote(t) {
+  const k = pKey(currentWeek, currentSession), p = getP(currentWeek, currentSession);
+  p.note = t; progress[k] = p; saveProgress();
+  if (p.done) saveEntry();
+}
+function saveLogs() { localStorage.setItem('plLogs2', JSON.stringify(logs)); }
+function findEntry(w, sess) {
+  return logs.find(e => (e.cycle || 1) === cycle.n && e.week === PLAN[w].label && e.session === SESSION_LABELS[sess]);
+}
+// Uloží nebo přepíše záznam. Zapíšou se jen cviky, kde je odškrtnutá aspoň jedna série.
+function saveEntry() {
+  const p = getP(currentWeek, currentSession), ex = curEx();
+  let entry = findEntry(currentWeek, currentSession);
+  const old = {}; if (entry) entry.results.forEach(r => { old[r.name] = r; });
+  const results = [];
+  ex.forEach((e, i) => {
+    const sets = p.sets[i] || 0;
+    if (!sets) return;
+    const v = draft(i, e, p), o = old[e.name] || {};
+    const r = { name: e.name, planned_kg: o.planned_kg || e.kg, planned_reps: e.reps, planned_sets: e.sets,
+      actual_kg: String(v.kg), actual_reps: String(v.reps), actual_sets: String(sets), actual_rpe: v.rpe };
+    if (e.t) {
+      r.lift = e.rm;
+      r.plan_max = o.plan_max || lineMax(e.rm, currentWeek);
+      r.dev = deviation(r, e.t);
+    }
+    results.push(r);
+  });
+  if (!results.length && !p.note) { if (entry) { logs = logs.filter(l => l !== entry); saveLogs(); } return; }
+  if (results.length && cycle.from === undefined) { cycle.from = fromWeek(); saveCycle(); }
+  if (!entry) {
+    entry = { id: Date.now(), cycle: cycle.n, date: new Date().toISOString(), week: PLAN[currentWeek].label, phase: PLAN[currentWeek].phase, session: SESSION_LABELS[currentSession] };
+    logs.unshift(entry);
+  }
+  entry.note = p.note || ''; entry.results = results;
+  saveLogs();
+}
+let rpeAsked = null;
+function finishSession() {
+  const k = pKey(currentWeek, currentSession), p = getP(currentWeek, currentSession), ex = curEx();
+  const miss = ex.findIndex((e, i) => e.t && p.sets[i] && !draft(i, e, p).rpe);
+  if (miss >= 0 && rpeAsked !== k) {
+    rpeAsked = k;
+    const el = document.getElementById('rpe_' + miss);
+    el.classList.add('need'); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    showToast('Doplň RPE poslední série');
+    return;
+  }
+  p.vals = p.vals || {};
+  ex.forEach((e, i) => { if (p.sets[i]) p.vals[i] = draft(i, e, p); });
+  if (cycle.from === undefined && Object.values(p.sets).some(n => n)) { cycle.from = fromWeek(); saveCycle(); }
+  p.done = Date.now(); progress[k] = p;
+  saveProgress(); saveEntry(); stopRest(); render();
+  showToast(Object.values(p.sets).some(n => n) ? 'Trénink zapsaný do deníku ✓' : 'Trénink odklepnutý bez zápisu ✓');
+  if (weekDone(LAST)) showFinish();
+  else document.getElementById('feedback').scrollIntoView({ block: 'center' });
+}
+function undoDone() {
+  const k = pKey(currentWeek, currentSession), p = getP(currentWeek, currentSession), entry = findEntry(currentWeek, currentSession);
+  if (entry) {
+    // hodnoty se vrátí do rozepsaného tréninku, záznam v deníku se zruší
+    p.vals = p.vals || {};
+    curEx().forEach((e, i) => {
+      const r = entry.results.find(r => r.name === e.name);
+      if (r && !p.vals[i] && (r.actual_kg || r.actual_reps || r.actual_rpe)) {
+        p.vals[i] = { rpe: r.actual_rpe || '' };
+        if (r.actual_kg) p.vals[i].kg = r.actual_kg;
+        if (r.actual_reps) p.vals[i].reps = r.actual_reps;
+      }
+    });
+    p.note = p.note || entry.note || '';
+    logs = logs.filter(l => l !== entry); saveLogs();
+  }
+  p.done = null; progress[k] = p; rpeAsked = null;
+  saveProgress(); render();
+}
+
+// ── FORMA A CÍLE ──
+// Průměrný přírůstek trojbojařů za 12 týdnů přípravy (studie PubMed 38804455)
+const GROWTH = { squat: 0.058, bench: 0.049, deadlift: 0.083 };
+const REP = 0.03;  // jedno opakování je zhruba 3 % maxima
+const TOL = 0.02;  // do 2 % od plánu se trénink bere jako splněný
+function saveCycle() { localStorage.setItem('plCycle2', JSON.stringify(cycle)); }
+function studyGoal(k, max) { return rnd(max * (1 + GROWTH[k])); }
+// Týden, od kterého maximum v plánu roste (kdo naskočí později, začíná od svého maxima tam)
+function fromWeek() {
+  if (cycle.from !== undefined) return cycle.from;
+  const n = firstOpen(); return n ? Math.min(n.w, 11) : 0;
+}
+// Plánované maximum v daném týdnu: rovnoměrně od začátku k cíli v týdnu 14
+function lineMax(k, w) {
+  const f = fromWeek(), g = Math.min(1, Math.max(0, (w - f) / (LAST - f)));
+  return userRM[k] + (userRM['g_' + k] - userRM[k]) * g;
+}
+// Odchylka od plánu: váha, opakování a RPE poslední série, vynechaná série = o opakování míň
+function deviation(r, target) {
+  const kg = parseFloat(r.actual_kg), reps = parseFloat(r.actual_reps), rpe = parseFloat(r.actual_rpe);
+  if (!(kg > 0) || isNaN(reps) || isNaN(rpe)) return null;
+  const d = (reps + 10 - rpe) - (Number(r.planned_reps) + 10 - target) - (Number(r.planned_sets) - Number(r.actual_sets));
+  return kg / parseFloat(r.planned_kg) * (1 + REP * d) - 1;
+}
+function records(k) {
+  return logs.filter(e => (e.cycle || 1) === cycle.n)
+    .flatMap(e => e.results.filter(r => r.lift === k && typeof r.dev === 'number').map(r => ({ id: e.id, w: PLAN.findIndex(x => x.label === e.week), dev: r.dev, form: r.plan_max * (1 + r.dev) })))
+    .sort((a, b) => b.id - a.id);
+}
+// Dva tréninky cviku za sebou mimo plán stejným směrem = návrh úpravy
+function proposal(k) {
+  const since = (cycle.check || {})[k] || 0;
+  const r = records(k).filter(x => x.id > since).slice(0, 2);
+  if (r.length < 2 || !(r.every(x => x.dev < -TOL) || r.every(x => x.dev > TOL))) return null;
+  const a = Math.max(-0.05, Math.min(0.05, (r[0].dev + r[1].dev) / 2));
+  const half = x => Math.round(x * 2) / 2;
+  return { a, id: r[0].id, max: half(userRM[k] * (1 + a)), goal: half(userRM['g_' + k] * (1 + a)) };
+}
+function cz(x) { return fmtKg(x).replace('.', ','); }
+function pc(x) { return (x > 0 ? '+' : x < 0 ? '−' : '') + String(Math.abs(Math.round(x * 1000) / 10)).replace('.', ',') + ' %'; }
+function proposalsHtml(only) {
+  return LIFTS.filter(l => !only || only.includes(l.k)).map(l => {
+    const q = proposal(l.k); if (!q) return '';
+    return `<div class="card act"><b>${l.name}: dva tréninky za sebou ${q.a < 0 ? 'pod plánem' : 'nad plánem'} (${pc(q.a)})</b><br>
+      Návrh: maximum ${cz(userRM[l.k])} → <b>${cz(q.max)} kg</b>, cíl ${cz(userRM['g_' + l.k])} → <b>${cz(q.goal)} kg</b>. Další váhy se přepočítají.
+      <div class="two"><button class="yes" onclick="answer('${l.k}',true)">UPRAVIT PLÁN</button><button onclick="answer('${l.k}',false)">NECHAT</button></div></div>`;
+  }).join('');
+}
+function answer(k, yes) {
+  const q = proposal(k); if (!q) return;
+  if (yes) { userRM[k] = q.max; userRM['g_' + k] = q.goal; localStorage.setItem('plRM2', JSON.stringify(userRM)); }
+  cycle.check = cycle.check || {}; cycle.check[k] = q.id; saveCycle();
+  recalcPlan();
+  const y = window.scrollY;
+  render(); if (currentView === 'settings') renderSettings();
+  window.scrollTo(0, y);
+  showToast(yes ? 'Plán upravený ✓' : 'Nechávám beze změny');
+}
+function feedbackHtml() {
+  const entry = findEntry(currentWeek, currentSession);
+  if (!entry) return '';
+  const rs = entry.results.filter(r => r.lift);
+  return rs.map(r => {
+    const l = LIFTS.find(x => x.k === r.lift);
+    if (typeof r.dev !== 'number') return `<div class="card">${l.name}: bez RPE nejde formu vyhodnotit.</div>`;
+    if (proposal(r.lift) && records(r.lift)[0].id === entry.id) return '';
+    const t = entry.id <= ((cycle.check || {})[r.lift] || 0) ? 'O úpravě plánu jsi už rozhodl.' : r.dev < -TOL ? 'Slabší trénink. Jeden nic neznamená, plán zůstává.' : r.dev > TOL ? 'Silnější než plán. Když se to zopakuje, navrhnu zvýšení.' : 'Přesně podle plánu.';
+    return `<div class="card"><b>${l.name}: forma ${cz(Math.round(r.plan_max * (1 + r.dev) * 2) / 2)} kg (${pc(r.dev)} proti plánu)</b><br>${t}</div>`;
+  }).join('') + proposalsHtml(rs.map(r => r.lift));
+}
+function chartHtml(l) {
+  const rec = records(l.k).slice().reverse(), W = 358, H = 130, L = 34, R = 10, T = 12, B = 22;
+  const line = PLAN.map((_, w) => lineMax(l.k, w));
+  const all = line.concat(rec.map(r => r.form)), lo = Math.floor((Math.min(...all) - 2) / 5) * 5, hi = Math.ceil((Math.max(...all) + 2) / 5) * 5;
+  const x = w => L + w / LAST * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const last = rec[rec.length - 1];
+  return `<div class="chart"><div class="chart-t">${l.name}${last ? ': forma ' + cz(Math.round(last.form * 2) / 2) + ' kg' : ''}</div>
+    <div class="chart-s">${last ? 'Tečky jsou tvé tréninky, čára je plán' : 'Zatím bez zápisu, čára je plán'}</div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${l.name}, forma proti plánu">
+      ${[lo, hi].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#333"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#b0b0b0">${v}</text>`).join('')}
+      ${[0, 4, 9, 13].map(w => `<text x="${x(w)}" y="${H - 5}" text-anchor="${w === 0 ? 'start' : w === 13 ? 'end' : 'middle'}" font-size="11" fill="#b0b0b0">${w === 0 ? 'týden 1' : w + 1}</text>`).join('')}
+      <polyline points="${line.map((v, w) => x(w) + ',' + y(v)).join(' ')}" fill="none" stroke="#9a9a9a" stroke-width="2"/>
+      ${rec.map(r => `<circle cx="${x(r.w)}" cy="${y(r.form)}" r="5" style="fill:var(--yellow)" stroke="#0a0a0a" stroke-width="2"/>`).join('')}
+    </svg></div>`;
+}
+
+// ── KONEC PLÁNU ──
+// cycle: kolikátý průchod plánem, maxima na jeho začátku a výsledky dokončených plánů
+let cycle = JSON.parse(localStorage.getItem('plCycle2') || 'null') || { n: 1, start: null, past: [] };
+const LIFTS = [
+  { k: 'squat', s: 'S1', name: 'Dřep' },
+  { k: 'bench', s: 'S2', name: 'Bench press' },
+  { k: 'deadlift', s: 'S3', name: 'Mrtvý tah' }
+];
+const LAST = PLAN.length - 1;
+let newMax = {};
+function startRM() { return cycle.start || RM_ORIG; }
+// Nejtěžší zvednutý pokus z testu: přednost má zápis v deníku, jinak odškrtnuté pokusy
+function testBest(l) {
+  const logged = logs.filter(e => (e.cycle || 1) === cycle.n && e.week === PLAN[LAST].label && e.session === SESSION_LABELS[l.s])
+    .flatMap(e => e.results).filter(r => r.actual_reps !== '0').map(r => parseFloat(r.actual_kg)).filter(x => x > 0);
+  if (logged.length) return Math.max(...logged);
+  const p = getP(LAST, l.s);
+  const ticked = PLAN[LAST].sessions[l.s].filter((e, i) => p.sets[i]).map(e => parseFloat(e.kg));
+  return ticked.length ? Math.max(...ticked) : null;
+}
+function diffText(k, v) {
+  if (!(v > 0)) return 'Doplň, kolik jsi zvedl';
+  const d = v - startRM()[k];
+  return `Začátek ${startRM()[k]} kg, změna ${d > 0 ? '+' : ''}${fmtKg(d)} kg`;
+}
+function finishInput(id, name, sub, val, on) {
+  return `<div class="rm-row"><div><div class="rm-label">${name}</div><div class="rm-orig" id="${id}_d">${sub}</div></div>
+    <input class="rm-input" type="number" step="0.5" min="1" id="${id}" value="${val || ''}" ${on ? `oninput="${on}"` : ''}><div class="rm-unit">kg</div></div>`;
+}
+function showFinish(keep) {
+  if (!keep) { newMax = {}; LIFTS.forEach(l => { newMax[l.k] = testBest(l); }); }
+  document.getElementById('finishView').innerHTML = `
+    <h2>GRATULUJU! 🏆</h2>
+    <p>Plán ${cycle.n > 1 ? cycle.n + ' ' : ''}je za tebou, odcvičil jsi ${doneCount()} z ${totalCount()} tréninků.<br><b>Tvá maxima jsou:</b></p>
+    ${LIFTS.map(l => finishInput('fm_' + l.k, l.name, diffText(l.k, newMax[l.k]), newMax[l.k], `editMax('${l.k}')`)).join('')}
+    <p id="finTotal" style="font-size:18px;font-weight:700;margin:16px 0 0"></p>
+    <button class="log-btn" onclick="showGoals()">ZAČÍT ZNOVU →</button>`;
+  editMax();
+  showView('finish'); window.scrollTo(0, 0);
+}
+function editMax(k) {
+  if (k) {
+    newMax[k] = parseFloat(document.getElementById('fm_' + k).value) || null;
+    document.getElementById('fm_' + k + '_d').textContent = diffText(k, newMax[k]);
+  }
+  const all = LIFTS.every(l => newMax[l.k] > 0);
+  document.getElementById('finTotal').textContent = all ? 'Součet: ' + fmtKg(LIFTS.reduce((a, l) => a + newMax[l.k], 0)) + ' kg' : '';
+}
+function showGoals() {
+  if (!LIFTS.every(l => newMax[l.k] > 0)) { showToast('Nejdřív doplň všechna tři maxima'); return; }
+  document.getElementById('finishView').innerHTML = `
+    <h2>NOVÉ CÍLE</h2>
+    <p>Kolik chceš zvednout na konci dalšího plánu? Předvyplněný je průměrný přírůstek trojbojařů ze studie, čísla můžeš přepsat. Váhy porostou od nových maxim k cílům.</p>
+    ${LIFTS.map(l => finishInput('fg_' + l.k, l.name, 'Maximum ' + fmtKg(newMax[l.k]) + ' kg', studyGoal(l.k, newMax[l.k]))).join('')}
+    <button class="log-btn" onclick="startNewPlan()">SPUSTIT NOVÝ PLÁN</button>
+    <button class="second-btn" onclick="showFinish(true)">ZPĚT NA MAXIMA</button>`;
+  window.scrollTo(0, 0);
+}
+function startNewPlan() {
+  const goals = {};
+  for (const l of LIFTS) {
+    const v = parseFloat(document.getElementById('fg_' + l.k).value);
+    if (!(v > 0)) { showToast('Doplň všechny tři cíle'); return; }
+    goals['g_' + l.k] = v;
+  }
+  cycle.past.push({ n: cycle.n, date: Date.now(), max: { ...newMax } });
+  userRM = { ...newMax, ...goals, stil: newMax.squat, v: 2 };
+  cycle.n++; cycle.start = { ...userRM }; cycle.from = 0; cycle.check = {};
+  progress = {};
+  localStorage.setItem('plRM2', JSON.stringify(userRM));
+  localStorage.setItem('plCycle2', JSON.stringify(cycle));
+  saveProgress(); recalcPlan(); showView('plan'); goNext();
+  showToast('Nový plán začíná. Hodně sil!');
+}
+function renderPast() {
+  document.getElementById('pastPlans').innerHTML = cycle.past.map(c =>
+    `<div class="past"><b>Plán ${c.n} dokončen ${new Date(c.date).toLocaleDateString('cs-CZ')}</b><br>Dřep ${fmtKg(c.max.squat)} · Bench ${fmtKg(c.max.bench)} · Mrtvý tah ${fmtKg(c.max.deadlift)} kg</div>`).join('');
+}
+
+function tapSet(exIdx, setNo) {
+  const p = getP(currentWeek, currentSession);
+  const ex = PLAN[currentWeek].sessions[currentSession];
+  const before = p.sets[exIdx] || 0;
+  // klepnutí na hotovou sérii ji (a vyšší) zruší, klepnutí na další ji odškrtne
+  const now = setNo <= before ? setNo - 1 : setNo;
+  p.sets[exIdx] = now;
+  progress[pKey(currentWeek, currentSession)] = p;
+  saveProgress();
+  if (p.done) saveEntry();
+  render();
+  if (now <= before || p.done) return;
+  if (ex.every((e, i) => (p.sets[i] || 0) >= Number(e.sets))) {
+    stopRest();
+    showToast('Všechny série hotové, zkontroluj zápis a dej HOTOVO');
+    document.getElementById('finishBtn')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } else startRest(ex[exIdx].main ? 210 : 90);
+}
+// Poslední zapsaná váha daného cviku z deníku
+function lastKg(name) {
+  for (const l of logs) {
+    const r = l.results.find(r => r.name === name && r.actual_kg);
+    if (r) return r.actual_kg;
+  }
+  return null;
+}
+function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+
+// ── PAUZA MEZI SÉRIEMI ──
+let restEnd = 0, restTick = null, audioCtx = null, wakeLock = null;
+function startRest(sec) {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch (e) {}
+  restEnd = Date.now() + sec * 1000;
+  document.getElementById('rest').classList.add('open');
+  document.getElementById('restLabel').textContent = 'pauza';
+  clearInterval(restTick);
+  restTick = setInterval(tickRest, 250);
+  tickRest(); lockScreen();
+}
+function lockScreen() {
+  if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(l => {
+    wakeLock = l; l.addEventListener('release', () => { wakeLock = null; });
+    if (!restEnd) l.release();
+  }).catch(() => {});
+}
+function tickRest() {
+  const left = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
+  document.getElementById('restTime').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  if (left === 0) {
+    clearInterval(restTick);
+    document.getElementById('restLabel').textContent = 'další série!';
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    beep();
+    restEnd = 0; if (wakeLock) wakeLock.release();
+  }
+}
+function beep() {
+  try {
+    [0, .3].forEach(d => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; g.gain.value = .3; o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + d); o.stop(audioCtx.currentTime + d + .18);
+    });
+  } catch (e) {}
+}
+function addRest(sec) {
+  if (!restEnd) { if (sec > 0) startRest(sec); return; }
+  restEnd += sec * 1000; tickRest();
+}
+function stopRest() {
+  clearInterval(restTick); restEnd = 0;
+  document.getElementById('rest').classList.remove('open');
+  if (wakeLock) wakeLock.release();
+}
+
+// ── ZÁLOHA ──
+function renderBackupInfo() {
+  const t = Number(localStorage.getItem('plBackup2'));
+  document.getElementById('backupInfo').textContent = 'Deník je uložený jen v tomto telefonu. ' +
+    (t ? 'Poslední záloha: ' + new Date(t).toLocaleDateString('cs-CZ') + '.' : 'Zálohu jsi zatím neudělal.');
+}
+function exportBackup() {
+  const d = new Date();
+  const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const data = { app: 'pl-plan-14', created: d.toISOString(), logs, progress, rm: userRM, cycle };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = 'pl-zaloha-' + day + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  localStorage.setItem('plBackup2', String(Date.now()));
+  renderBackupInfo();
+  showToast('Záloha je ve Stažených souborech');
+}
+async function importBackup(inp) {
+  const file = inp.files[0];
+  if (!file) return;
+  let d = null;
+  try { d = JSON.parse(await file.text()); } catch (e) {}
+  inp.value = '';
+  if (!d || d.app !== 'pl-plan-14' || !Array.isArray(d.logs) || !d.progress || !d.rm) { showToast('Tohle není soubor zálohy'); return; }
+  if (!confirm('Nahradit současná data zálohou z ' + new Date(d.created).toLocaleDateString('cs-CZ') + '? (záznamů v deníku: ' + d.logs.length + ')')) return;
+  logs = d.logs; progress = d.progress; userRM = Object.assign({}, RM_ORIG, d.rm);
+  localStorage.setItem('plLogs2', JSON.stringify(logs));
+  localStorage.setItem('plRM2', JSON.stringify(userRM));
+  cycle = d.cycle || { n: 1, start: null, past: [] };
+  localStorage.setItem('plCycle2', JSON.stringify(cycle));
+  upgradeGoals(); saveProgress(); recalcPlan(); goNext(); renderHistory();
+  showToast('Záloha obnovena ✓');
+}
+
+function isCompound(ex) {
+  return !!ex.main;
+}
+function isCardio(ex) { return false; }
+
+function buildWeekTabs() {
+  const bar = document.getElementById('weekTabBar');
+  bar.innerHTML = '';
+  let lastPhase = null;
+  PLAN.forEach((week, i) => {
+    if (lastPhase !== null && week.block !== lastPhase) {
+      const sep = document.createElement('div');
+      sep.className = 'tab-separator';
+      bar.appendChild(sep);
+    }
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === currentWeek ? (week.phase==='VOLUME'?' active-vol':' active-peak') : '');
+    btn.innerHTML = `<small>${i < 12 ? 'TÝDEN' : 'TÝDEN ' + (i + 1)}</small>${i < 12 ? i + 1 : week.tab}${weekDone(i) ? ' ✓' : ''}`;
+    btn.onclick = () => { currentWeek = i; render(); };
+    bar.appendChild(btn);
+    lastPhase = week.block;
+  });
+}
+
+function buildSessionTabs() {
+  const bar = document.getElementById('sessionBar');
+  const phase = PLAN[currentWeek].phase;
+  bar.innerHTML = SESSIONS.map(s =>
+    `<button class="sess-btn ${s===currentSession?'active-'+(phase==='VOLUME'?'vol':'peak'):''}" onclick="selectSession('${s}')">${SESSION_LABELS[s].toUpperCase()}${isDone(currentWeek,s)?' ✓':''}<br><span style="font-size:9px;font-weight:400;letter-spacing:0">${SESSION_SUB[s]}</span></button>`
+  ).join('');
+}
+
+function selectSession(s) { currentSession = s; render(); }
+
+function renderPlan() {
+  const week = PLAN[currentWeek];
+  const phase = week.phase;
+  const isPeak = phase === 'PEAKING';
+  const exercises = week.sessions[currentSession] || [];
+  const accent = isPeak ? 'peak' : 'vol';
+
+  const p = getP(currentWeek, currentSession);
+  const main = week.sessions.S1[0];
+  const badges = currentWeek === 13 ? ['TEST MAXIM'] : [currentWeek === 12 ? 'TAPERING' : 'BLOK ' + week.block, `${main.sets}×${main.reps} OP`];
+  const nDone = doneCount(), nAll = totalCount();
+  let html = `
+    <div class="progress">${cycle.n > 1 ? 'Plán ' + cycle.n + ' · ' : ''}Hotovo ${nDone} z ${nAll} tréninků
+      <div class="progress-track"><div class="progress-fill" style="width:${nDone / nAll * 100}%"></div></div>
+    </div>
+    <div class="week-header">
+      <div class="week-label ${accent}">${week.label}</div>
+      <div class="badges">${badges.map(t => `<div class="phase-badge" style="background:${week.color}26;border:1px solid ${week.color}55;color:${week.color}">${t}</div>`).join('')}</div>
+    </div>
+    <div class="ex-table">
+      <div class="col-header">
+        <span>EXERCISE</span><span>SET</span><span>REP</span><span>LOAD</span><span>KG</span>
+      </div>`;
+
+  exercises.forEach((ex, i) => {
+    const compound = isCompound(ex);
+    const cardio   = isCardio(ex);
+    const rowClass = compound ? `compound-${accent}` : cardio ? 'cardio-row' : '';
+    const isRpe    = ex.load && ex.load.includes('RPE');
+    const last     = compound ? null : lastKg(ex.name);
+
+    html += `<div class="ex-row ${rowClass}">
+      <div class="ex-name">${ex.name || ''}</div>
+      <div class="ex-cell">${ex.sets || ''}</div>
+      <div class="ex-cell">${ex.reps || ''}</div>
+      <div class="ex-cell ${compound?'load-cell':isRpe?'rpe-cell':''}">${ex.load || ''}</div>
+      <div class="ex-cell ${compound?'kg-cell':''}">${ex.kg || (last ? `<div class="last-kg">${esc(last)}<small>minule</small></div>` : '')}</div>
+      <div class="sets-row">${Array.from({length: Number(ex.sets)}, (_, k) =>
+        `<button class="set-dot ${k < (p.sets[i] || 0) ? 'on' : ''}" onclick="tapSet(${i},${k+1})" aria-label="Série ${k+1}">${k < (p.sets[i] || 0) ? '✓' : k+1}</button>`).join('')}${fields(ex, i, p)}</div>
+    </div>`;
+  });
+
+  html += `</div>
+    <textarea class="last-note" rows="2" placeholder="Poznámka k tréninku" oninput="setNote(this.value)">${esc(p.note || '')}</textarea>
+` + (p.done ? `
+    <div class="done-box">✓ HOTOVO ${new Date(p.done).toLocaleDateString('cs-CZ')}</div>
+    <div id="feedback">${feedbackHtml()}</div>
+    ${weekDone(LAST) ? '<button class="log-btn" onclick="showFinish()">VYHODNOCENÍ PLÁNU →</button>' : '<button class="log-btn" onclick="goNext()">DALŠÍ TRÉNINK →</button>'}
+    <button class="second-btn" onclick="undoDone()">VRÁTIT ZPĚT (NENÍ HOTOVO)</button>` : `
+    <button class="log-btn" id="finishBtn" onclick="finishSession()">✓ HOTOVO</button>`);
+
+  document.getElementById('planContent').innerHTML = html;
+}
+
+function applyTheme() {
+  const c = PLAN[currentWeek].color;
+  const r = document.documentElement.style;
+  r.setProperty('--yellow', c); r.setProperty('--orange', c); r.setProperty('--gold', c); r.setProperty('--amber', c + 'b3');
+}
+
+function render() {
+  recalcPlan();
+  applyTheme();
+  buildWeekTabs();
+  buildSessionTabs();
+  renderPlan();
+  // Scroll active week tab into view
+  const bar = document.getElementById('weekTabBar');
+  const active = bar.querySelector('.active-vol, .active-peak');
+  // posouvá jen lištu týdnů do strany, nikdy celou stránku
+  if (active) bar.scrollLeft = active.offsetLeft - bar.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+}
+
+// ── LOG MODAL ──
+function showToast(msg, isPeak=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isPeak?' peak-toast':'') + ' show';
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+let planY = 0;
+function showView(view) {
+  const from = currentView;
+  if (from === 'plan') planY = window.scrollY;
+  currentView = view;
+  if (view !== from) setTimeout(() => window.scrollTo(0, view === 'plan' ? planY : 0), 0);
+  document.body.classList.toggle('on-plan', view === 'plan');
+  document.getElementById('planView').style.display     = view==='plan'     ? 'block' : 'none';
+  document.getElementById('historyView').style.display  = view==='history'  ? 'block' : 'none';
+  document.getElementById('settingsView').style.display = view==='settings' ? 'block' : 'none';
+  document.getElementById('navPlan').className     = 'nav-btn' + (view==='plan'     ? ' active' : '');
+  document.getElementById('navHistory').className  = 'nav-btn' + (view==='history'  ? ' active' : '');
+  document.getElementById('navSettings').className = 'nav-btn' + (view==='settings' ? ' active' : '');
+  document.getElementById('finishView').style.display = view==='finish' ? 'block' : 'none';
+  if (view === 'history') renderHistory();
+  if (view === 'settings') renderSettings();
+  // highlight settings button in header
+  const sb = document.getElementById('btnSettings');
+  if (sb) sb.style.color = view==='settings' ? 'var(--yellow)' : 'var(--gray)';
+  if (sb) sb.style.borderColor = view==='settings' ? 'var(--yellow)' : 'var(--border)';
+}
+
+function renderHistory() {
+  renderBackupInfo(); renderPast();
+  const list = document.getElementById('historyList');
+  if (!logs.length) {
+    list.innerHTML = '<div class="history-empty">Zatím žádné záznamy.<br>Odškrtej série, dej HOTOVO a trénink se zapíše sám.</div>';
+    return;
+  }
+  list.innerHTML = logs.map((entry, i) => {
+    const date = new Date(entry.date).toLocaleDateString('cs-CZ', {day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const isPeak = entry.phase === 'PEAKING';
+    const results = entry.results.filter(r => r.actual_kg || r.actual_reps || r.actual_rpe).map(r => {
+      const vals = [r.actual_kg&&`${r.actual_kg} kg`, r.actual_reps&&(r.actual_sets ? `${r.actual_sets}×${r.actual_reps}` : `${r.actual_reps} op.`), r.actual_rpe&&`RPE ${r.actual_rpe}`].filter(Boolean).join(' · ');
+      return `<div class="log-ex-result"><span class="ler-name">${r.name}</span><span class="ler-vals">${vals}</span></div>`;
+    }).join('');
+
+    return `<div class="log-entry">
+      <div class="log-entry-header">
+        <div class="log-entry-title" style="color:${isPeak?'var(--orange)':'var(--yellow)'}">${entry.cycle > 1 ? 'PLÁN ' + entry.cycle + ' · ' : ''}${entry.week} · ${entry.session}</div>
+        <div class="log-entry-date">${date}</div>
+      </div>
+      <div class="log-entry-body">
+        ${results || '<div style="color:var(--dimgray);font-size:12px">Žádné výsledky</div>'}
+        ${entry.note ? `<div class="log-entry-note">"${esc(entry.note)}"</div>` : ''}
+        <button class="del-btn" onclick="deleteLog(${entry.id})">Smazat</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteLog(id) {
+  logs = logs.filter(l => l.id !== id);
+  localStorage.setItem('plLogs2', JSON.stringify(logs));
+  renderHistory();
+}
+
+// Close modal on backdrop click
+
+
+
+// ── OFFLINE REŽIM (soubor sw.js musí ležet vedle této stránky) ──
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+// Install prompt banner
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner() {
+  const banner = document.getElementById('installBanner');
+  if (banner) banner.style.display = 'flex';
+}
+
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    const banner = document.getElementById('installBanner');
+    if (banner) banner.style.display = 'none';
+  });
+}
+
+function dismissBanner() {
+  const banner = document.getElementById('installBanner');
+  if (banner) banner.style.display = 'none';
+}
+
+// ── 1RM SETTINGS ──────────────────────────────────────────────────────
+const RM_ORIG = { squat: 160, bench: 130, deadlift: 210, g_squat: 170, g_bench: 137.5, g_deadlift: 227.5 };
+const RM_LABELS = {
+  squat: 'Dřep – 1RM', bench: 'Bench press – 1RM', deadlift: 'Mrtvý tah – 1RM',
+  g_squat: 'Dřep – cíl (test)', g_bench: 'Bench – cíl (test)', g_deadlift: 'Mrtvý tah – cíl (test)'
+};
+const LIGHT = 0.87;  // lehčí comp dřep v den 2 = 87 % váhy dne 1
+const CG = 0.90;     // bench úzký úchop = 90 % comp benche
+
+let userRM = Object.assign({}, RM_ORIG, JSON.parse(localStorage.getItem('plRM2') || 'null') || {});
+
+function rnd(x) { return Math.round(x / 2.5 - 0.001) * 2.5; }
+function fmtKg(kg) { return kg % 1 === 0 ? String(kg) : kg.toFixed(1); }
+function pctStr(x) { return (Math.round(x * 1000) / 10) + '%'; }
+
+// Přepočítá všechna kg v plánu podle aktuálních 1RM a cílů
+function recalcPlan() {
+  PLAN.forEach((week, w) => {
+    const S = week.sessions;
+    Object.values(S).forEach(list => list.forEach(ex => {
+      if (ex.rm) {
+        const kg = rnd((ex.ref ? userRM[ex.rm] : lineMax(ex.rm, w)) * ex.pct);
+        ex.kg = fmtKg(kg);
+        ex.load = ex.ref ? pctStr(kg / userRM[ex.ref]) : pctStr(ex.pct);
+      } else if (ex.fixed !== undefined) {
+        ex.kg = fmtKg(rnd(ex.fixed * (userRM.stil || 160) / 160));
+      }
+    }));
+    Object.values(S).forEach(list => list.forEach(ex => {
+      if (ex.derive === 'light') {
+        const kg = rnd(parseFloat(S.S1[0].kg) * LIGHT);
+        ex.kg = fmtKg(kg); ex.load = pctStr(kg / lineMax('squat', w));
+      } else if (ex.derive === 'cg') {
+        const kg = rnd(parseFloat(S.S3[0].kg) * CG);
+        ex.kg = fmtKg(kg); ex.load = pctStr(kg / lineMax('bench', w));
+      }
+    }));
+  });
+}
+
+function renderSettings() {
+  document.getElementById('propBox').innerHTML = proposalsHtml();
+  document.getElementById('charts').innerHTML = LIFTS.map(chartHtml).join('');
+  const inputs = document.getElementById('rmInputs');
+  const field = (k, label) => `<input class="rm-input" type="number" inputmode="decimal" step="0.5" min="1" id="rm_${k}" value="${userRM[k]}" aria-label="${label}">`;
+  inputs.innerHTML = '<span></span><span class="rm-head">MAXIMUM</span><span class="rm-head">CÍL</span>' + LIFTS.map(l => `
+    <div><div class="rm-label">${l.name}</div><div class="rm-start">začátek ${startRM()[l.k]} kg</div></div>
+    ${field(l.k, l.name + ' maximum')}${field('g_' + l.k, l.name + ' cíl')}`).join('');
+}
+
+function saveRm() {
+  let changed = false;
+  for (const key of Object.keys(RM_ORIG)) {
+    const val = parseFloat(document.getElementById('rm_' + key)?.value);
+    if (!isNaN(val) && val > 0) {
+      if (userRM[key] !== val) changed = true;
+      userRM[key] = val;
+    }
+  }
+  localStorage.setItem('plRM2', JSON.stringify(userRM));
+  recalcPlan();
+  showToast('Uloženo, váhy přepočítané ✓');
+  if (changed) { render(); renderSettings(); }
+}
+
+function resetRm() {
+  userRM = {...startRM()};
+  localStorage.setItem('plRM2', JSON.stringify(userRM));
+  recalcPlan();
+  renderSettings();
+  showToast('Obnoveny původní hodnoty');
+  render();
+}
+
+// Staré výchozí cíle (170/140/210) se jednou nahradí cíli podle studie, vlastní cíle zůstanou
+function upgradeGoals() {
+  if (userRM.v === 2) return;
+  if (userRM.g_squat === 170 && userRM.g_bench === 140 && userRM.g_deadlift === 210) LIFTS.forEach(l => { userRM['g_' + l.k] = studyGoal(l.k, userRM[l.k]); });
+  userRM.v = 2; localStorage.setItem('plRM2', JSON.stringify(userRM));
+}
+upgradeGoals();
+document.body.classList.add('on-plan');
+// Init: otevře první neodklepnutý trénink
+recalcPlan();
+goNext();
+if (weekDone(LAST)) showFinish();
+
+// Návrat do aplikace, která zůstala otevřená na pozadí déle než hodinu
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (restEnd) lockScreen();
+  if (hiddenAt && Date.now() - hiddenAt > 3600000 && isDone(currentWeek, currentSession)) goNext();
+});
+</script>
+</body>
+</html>
